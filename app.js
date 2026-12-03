@@ -27,7 +27,6 @@ fetch('data/index.json')
   })
   .then(manifest => {
     manifestFilesCache = manifest.files || [];
-    // allSettled so one missing file doesn't blank the whole map
     return Promise.allSettled(
       manifestFilesCache.map((url, idx) =>
         fetch(url)
@@ -58,7 +57,8 @@ fetch('data/index.json')
     allFeatures = collections.flatMap((data, fileIdx) =>
       (data.features || []).map((f, i) => {
         f.properties = f.properties || {};
-        f.properties._uid = f.properties.id || `f${fileIdx}-${i}`;
+        // Ensure every feature has a unique ID for the list
+        f.properties._uid = f.properties.id_hpl || f.properties.id || `f${fileIdx}-${i}`;
         f.properties._sourceFile = manifestFilesCache[fileIdx] || '';
         return f;
       })
@@ -79,91 +79,95 @@ fetch('data/index.json')
     }
 
     renderList();
-
-    console.log(`Loaded ${allFeatures.length} features from ${collections.length} file(s).`);
-    if (geojsonLayer.getBounds().isValid()) {
-      console.log('Bounds:', geojsonLayer.getBounds());
-    } else {
-      console.warn('GeoJSON layer has invalid bounds — geometry may be empty or malformed.');
-    }
   })
   .catch(err => {
     console.error('Failed to load map data:', err);
     const details = document.getElementById('details');
     if (details) {
-      details.innerHTML =
-        '<p class="placeholder">⚠️ Error loading data: ' +
-        escapeHtml(err.message) +
-        '</p>';
+      details.innerHTML = '<p class="placeholder">⚠️ Error loading data: ' + escapeHtml(err.message) + '</p>';
     }
   });
+
+// ============================================================
+//  Helper: Generate Panel HTML
+// ============================================================
+function createMetaRow(label, value, isLink = false) {
+  if (!value) return ''; // Hide if empty
+  
+  let displayValue = escapeHtml(value);
+  if (isLink && value.startsWith('http')) {
+    displayValue = `<a href="${escapeHtml(value)}" target="_blank" rel="noopener noreferrer">Lihat Dokumen 🔗</a>`;
+  }
+
+  return `
+    <div class="meta-block">
+      <div class="meta-label">${escapeHtml(label)}</div>
+      <div class="meta-value">${displayValue}</div>
+    </div>
+  `;
+}
 
 // ============================================================
 //  Interaction: select a feature
 // ============================================================
 function selectFeature(feature, layer) {
   if (selectedLayer && selectedLayer.setStyle) {
-    selectedLayer.setStyle({ weight: 2 }); // Reset previous layer style
+    selectedLayer.setStyle({ weight: 2 });
   }
   selectedLayer = layer;
-  if (layer.setStyle) layer.setStyle({ weight: 4 }); // Highlight new layer
+  if (layer.setStyle) layer.setStyle({ weight: 4 });
 
   const p = feature.properties || {};
   const details = document.getElementById('details');
   const panel = document.getElementById('info-panel');
   if (!details) return;
 
-  // Build the HTML for the panel
+  // Build the panel HTML using our helper function
   details.innerHTML = `
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-      <h3 style="margin: 0; font-size: 16px; color: #333;">${escapeHtml(p.title || 'Area Details')}</h3>
+      <h3 style="margin: 0; font-size: 16px; color: #333;">${escapeHtml(p.id_hpl || 'Detail Wilayah')}</h3>
       <button id="close-panel" style="cursor: pointer; border: none; background: transparent; font-size: 18px; font-weight: bold;">✕</button>
     </div>
 
-    ${p.judul ? `<div class="meta-block">
-      <div class="meta-label">Judul</div>
-      <div class="meta-value">${escapeHtml(p.judul)}</div>
-    </div>` : ''}
+    <div class="section-title">Lokasi</div>
+    ${createMetaRow('Provinsi', p.provinsi)}
+    ${createMetaRow('Kabupaten/Kota', p.kabupaten)}
+    ${createMetaRow('Keterangan Bawah', p.keterangan_bawah)}
 
-    ${p.catatan ? `<div class="meta-block">
-      <div class="meta-label">Catatan</div>
-      <div class="meta-value">${escapeHtml(p.catatan)}</div>
-    </div>` : ''}
+    <div class="section-title">SK HPL</div>
+    ${createMetaRow('Nomor SK', p.nomor_sk)}
+    ${createMetaRow('Link SK HPL', p.link_sk, true)}
+    ${createMetaRow('Luas SK (ha)', p.luas_sk)}
+    ${createMetaRow('Tahun SK', p.tahun_sk)}
 
-    ${p.sumber_data ? `<div class="meta-block">
-      <div class="meta-label">Sumber Data</div>
-      <div class="meta-value">${escapeHtml(p.sumber_data)}</div>
-    </div>` : ''}
+    <div class="section-title">Sertipikat</div>
+    ${createMetaRow('Nomor Sertipikat (rekap)', p.nomor_sertipikat)}
+    ${createMetaRow('Link Sertipikat HPL', p.link_sertipikat, true)}
+    ${createMetaRow('Luas Sertipikat (ha)', p.luas_sertipikat)}
+    ${createMetaRow('Tahun Sertipikat', p.tahun_sertipikat)}
 
-    <div class="meta-block">
-      <div class="meta-label">ID</div>
-      <div class="meta-value">${escapeHtml(p._uid || '—')}</div>
-    </div>
-    
-    <div class="meta-block">
-      <div class="meta-label">Geometry</div>
-      <div class="meta-value">${feature.geometry ? feature.geometry.type : 'none'}</div>
-    </div>
-    
-    <div class="meta-block">
-      <div class="meta-label">Source file</div>
-      <div class="meta-value">${escapeHtml(p._sourceFile || '—')}</div>
-    </div>
+    <div class="section-title">Analisis / Tipologi</div>
+    ${createMetaRow('Tipologi', p.tipologi)}
+    ${createMetaRow('Penanda K', p.penanda_k)}
+    ${createMetaRow('Jenis Indikasi K', p.jenis_indikasi_k)}
+    ${createMetaRow('Kondisi Eksisting', p.kondisi_eksisting)}
+
+    <div class="section-title">Dokumen Pendukung</div>
+    ${createMetaRow('Link BA SDT', p.link_ba_sdt, true)}
+    ${createMetaRow('Link PETA HPL', p.link_peta_hpl, true)}
   `;
 
-  // Open the panel
   panel.classList.add('open');
 
-  // Make the Close button work
   document.getElementById('close-panel').addEventListener('click', () => {
     panel.classList.remove('open');
-    if (selectedLayer) selectedLayer.setStyle({ weight: 2 }); // Remove highlight
+    if (selectedLayer) selectedLayer.setStyle({ weight: 2 });
     selectedLayer = null;
   });
 }
 
 // ============================================================
-//  Render the searchable list in the side panel
+//  Render the searchable list
 // ============================================================
 function renderList(filterText = '') {
   const results = document.getElementById('results');
@@ -173,16 +177,18 @@ function renderList(filterText = '') {
   const matches = allFeatures.filter(f => {
     if (!q) return true;
     const p = f.properties || {};
-    // Added the new fields to the search filter
-    return [p._uid, p.title, p.judul, p.catatan, p.sumber_data]
-      .filter(Boolean)
-      .some(v => String(v).toLowerCase().includes(q));
+    // Search through ALL text fields
+    const searchStr = [
+      p.id_hpl, p.provinsi, p.kabupaten, p.nomor_sk, p.tipologi, p.kondisi_eksisting
+    ].filter(Boolean).join(' ').toLowerCase();
+    
+    return searchStr.includes(q);
   });
 
   results.innerHTML = matches
     .map(f => {
       const p = f.properties || {};
-      const label = p.title || p.judul || p._uid;
+      const label = p.id_hpl || 'Tanpa ID';
       return `<div class="result-item" data-uid="${escapeHtml(p._uid)}">${escapeHtml(label)}</div>`;
     })
     .join('');
@@ -207,7 +213,7 @@ function renderList(filterText = '') {
 }
 
 // ============================================================
-//  Search box wiring
+//  Search box wiring & XSS Helper
 // ============================================================
 document.addEventListener('DOMContentLoaded', () => {
   const search = document.getElementById('search');
@@ -216,10 +222,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 
-// ============================================================
-//  Tiny XSS-safe helper
-// ============================================================
 function escapeHtml(str) {
+  if (!str) return '';
   return String(str).replace(/[&<>"']/g, c => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[c]));
