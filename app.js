@@ -57,7 +57,6 @@ fetch('data/index.json')
     allFeatures = collections.flatMap((data, fileIdx) =>
       (data.features || []).map((f, i) => {
         f.properties = f.properties || {};
-        // Ensure every feature has a unique ID for the list
         f.properties._uid = f.properties.id_hpl || f.properties.id || `f${fileIdx}-${i}`;
         f.properties._sourceFile = manifestFilesCache[fileIdx] || '';
         return f;
@@ -77,8 +76,6 @@ fetch('data/index.json')
     if (geojsonLayer.getBounds().isValid()) {
       map.fitBounds(geojsonLayer.getBounds(), { padding: [20, 20] });
     }
-
-    renderList();
   })
   .catch(err => {
     console.error('Failed to load map data:', err);
@@ -167,61 +164,8 @@ function selectFeature(feature, layer) {
 }
 
 // ============================================================
-//  Render the searchable list
+//  Tiny XSS-safe helper
 // ============================================================
-function renderList(filterText = '') {
-  const results = document.getElementById('results');
-  if (!results) return;
-
-  const q = filterText.trim().toLowerCase();
-  const matches = allFeatures.filter(f => {
-    if (!q) return true;
-    const p = f.properties || {};
-    // Search through ALL text fields
-    const searchStr = [
-      p.id_hpl, p.provinsi, p.kabupaten, p.nomor_sk, p.tipologi, p.kondisi_eksisting
-    ].filter(Boolean).join(' ').toLowerCase();
-    
-    return searchStr.includes(q);
-  });
-
-  results.innerHTML = matches
-    .map(f => {
-      const p = f.properties || {};
-      const label = p.id_hpl || 'Tanpa ID';
-      return `<div class="result-item" data-uid="${escapeHtml(p._uid)}">${escapeHtml(label)}</div>`;
-    })
-    .join('');
-
-  results.querySelectorAll('.result-item').forEach(el => {
-    el.addEventListener('click', () => {
-      const uid = el.getAttribute('data-uid');
-      const feature = allFeatures.find(f => f.properties._uid === uid);
-      if (!feature) return;
-
-      let targetLayer = null;
-      geojsonLayer.eachLayer(l => {
-        if (l.feature && l.feature.properties._uid === uid) targetLayer = l;
-      });
-      if (!targetLayer) return;
-
-      const b = targetLayer.getBounds ? targetLayer.getBounds() : null;
-      if (b && b.isValid()) map.fitBounds(b, { padding: [20, 20] });
-      selectFeature(feature, targetLayer);
-    });
-  });
-}
-
-// ============================================================
-//  Search box wiring & XSS Helper
-// ============================================================
-document.addEventListener('DOMContentLoaded', () => {
-  const search = document.getElementById('search');
-  if (search) {
-    search.addEventListener('input', e => renderList(e.target.value));
-  }
-});
-
 function escapeHtml(str) {
   if (!str) return '';
   return String(str).replace(/[&<>"']/g, c => ({
