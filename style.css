@@ -2,6 +2,7 @@
 body, html, .app { margin: 0; height: 100%; width: 100%; font-family: system-ui, sans-serif; }
 .app { display: flex; }
 #map { flex: 1; height: 100%; }
+
 .panel {
   width: 380px;
   max-width: 100%;
@@ -9,9 +10,8 @@ body, html, .app { margin: 0; height: 100%; width: 100%; font-family: system-ui,
   overflow-y: auto;
   border-left: 1px solid #ddd;
   background: #fafafa;
-  padding: 16px;
+  padding: 20px; /* Slightly more padding for a cleaner look */
   
-  /* Slide-out logic */
   position: absolute;
   right: 0;
   top: 0;
@@ -25,18 +25,7 @@ body, html, .app { margin: 0; height: 100%; width: 100%; font-family: system-ui,
   transform: translateX(0);
 }
 
-/* Add this so the panel has a nice header */
-.section-title {
-  font-size: 12px;
-  font-weight: bold;
-  color: #eab308;
-  text-transform: uppercase;
-  margin-top: 20px;
-  margin-bottom: 8px;
-  border-bottom: 1px solid #ddd;
-  padding-bottom: 4px;
-}
-
+/* Link styling */
 .meta-value a {
   color: #0284c7;
   text-decoration: none;
