@@ -98,8 +98,8 @@ function createMetaRow(label, value, isLink = false) {
 
   return `
     <div class="meta-block">
-      <div class="meta-label">${escapeHtml(label)}</div>
-      <div class="meta-value">${displayValue}</div>
+      <div class="meta-label" style="font-weight: bold; color: #333; margin-bottom: 2px;">${escapeHtml(label)}</div>
+      <div class="meta-value" style="margin-bottom: 12px;">${displayValue}</div>
     </div>
   `;
 }
@@ -121,35 +121,26 @@ function selectFeature(feature, layer) {
 
   // Build the panel HTML using our helper function
   details.innerHTML = `
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-      <h3 style="margin: 0; font-size: 16px; color: #333;">${escapeHtml(p.id_hpl || 'Detail Wilayah')}</h3>
-      <button id="close-panel" style="cursor: pointer; border: none; background: transparent; font-size: 18px; font-weight: bold;">✕</button>
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+      <h3 style="margin: 0; font-size: 18px; color: #333;">${escapeHtml(p.id_hpl || 'Detail Wilayah')}</h3>
+      <button id="close-panel" style="cursor: pointer; border: none; background: transparent; font-size: 20px; font-weight: bold;">✕</button>
     </div>
 
-    <div class="section-title">Lokasi</div>
     ${createMetaRow('Provinsi', p.provinsi)}
     ${createMetaRow('Kabupaten/Kota', p.kabupaten)}
     ${createMetaRow('Keterangan Bawah', p.keterangan_bawah)}
-
-    <div class="section-title">SK HPL</div>
     ${createMetaRow('Nomor SK', p.nomor_sk)}
     ${createMetaRow('Link SK HPL', p.link_sk, true)}
     ${createMetaRow('Luas SK (ha)', p.luas_sk)}
     ${createMetaRow('Tahun SK', p.tahun_sk)}
-
-    <div class="section-title">Sertipikat</div>
     ${createMetaRow('Nomor Sertipikat (rekap)', p.nomor_sertipikat)}
     ${createMetaRow('Link Sertipikat HPL', p.link_sertipikat, true)}
     ${createMetaRow('Luas Sertipikat (ha)', p.luas_sertipikat)}
     ${createMetaRow('Tahun Sertipikat', p.tahun_sertipikat)}
-
-    <div class="section-title">Analisis / Tipologi</div>
     ${createMetaRow('Tipologi', p.tipologi)}
     ${createMetaRow('Penanda K', p.penanda_k)}
     ${createMetaRow('Jenis Indikasi K', p.jenis_indikasi_k)}
     ${createMetaRow('Kondisi Eksisting', p.kondisi_eksisting)}
-
-    <div class="section-title">Dokumen Pendukung</div>
     ${createMetaRow('Link BA SDT', p.link_ba_sdt, true)}
     ${createMetaRow('Link PETA HPL', p.link_peta_hpl, true)}
   `;
