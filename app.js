@@ -10,8 +10,15 @@ let manifestFilesCache = [];
 // ============================================================
 //  Init map
 // ============================================================
-L.map('map', { zoomControl: false }).setView([-2.5, 118], 5);
+// Check if Leaflet is loaded
+if (typeof L === 'undefined') {
+  alert("Leaflet failed to load! Check your internet connection or the <script> tag in index.html.");
+}
 
+// 1. Disable default top-left zoom control
+map = L.map('map', { zoomControl: false }).setView([-2.5, 118], 5);
+
+// 2. Add zoom control to bottom-right
 L.control.zoom({ position: 'bottomright' }).addTo(map);
 
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -24,16 +31,20 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
 // ============================================================
 fetch('data/index.json')
   .then(res => {
-    if (!res.ok) throw new Error('data/index.json -> HTTP ' + res.status);
+    if (!res.ok) throw new Error('Could not find data/index.json. Check your folder structure! (HTTP ' + res.status + ')');
     return res.json();
   })
   .then(manifest => {
     manifestFilesCache = manifest.files || [];
+    if (manifestFilesCache.length === 0) {
+      throw new Error('data/index.json is empty or missing the "files" array.');
+    }
+    
     return Promise.allSettled(
       manifestFilesCache.map((url, idx) =>
         fetch(url)
           .then(res => {
-            if (!res.ok) throw new Error(url + ' -> HTTP ' + res.status);
+            if (!res.ok) throw new Error('File missing: ' + url);
             return res.json();
           })
           .then(data => ({ idx, url, data }))
@@ -53,7 +64,7 @@ fetch('data/index.json')
     });
 
     if (collections.length === 0) {
-      throw new Error('No GeoJSON files could be loaded. Check data/index.json and the files it references.');
+      throw new Error('None of the GeoJSON files listed in index.json could be loaded.');
     }
 
     allFeatures = collections.flatMap((data, fileIdx) =>
@@ -75,18 +86,34 @@ fetch('data/index.json')
       }
     ).addTo(map);
 
+    // Zoom to fit all features
     if (geojsonLayer.getBounds().isValid()) {
       map.fitBounds(geojsonLayer.getBounds(), { padding: [20, 20] });
     }
 
-    // NEW: Populate the left list sidebar
     renderSidebarList();
+    
+    // Log success
+    console.log(`Success! Loaded ${allFeatures.length} features.`);
   })
   .catch(err => {
     console.error('Failed to load map data:', err);
+    
+    // Show error on the map panel
     const details = document.getElementById('details');
     if (details) {
-      details.innerHTML = '<p class="placeholder">⚠️ Error loading data: ' + escapeHtml(err.message) + '</p>';
+      details.innerHTML = `
+        <div style="color: red; padding: 10px; border: 1px solid red; background: #ffeeee; border-radius: 4px;">
+          <strong>⚠️ Map Data Error</strong><br><br>
+          ${escapeHtml(err.message)}
+        </div>
+      `;
+    }
+    
+    // Show error in the sidebar list
+    const listContainer = document.getElementById('hpl-list');
+    if (listContainer) {
+      listContainer.innerHTML = `<div style="padding: 15px; color: red;">Failed to load list. See right panel for details.</div>`;
     }
   });
 
@@ -103,7 +130,6 @@ function renderSidebarList() {
     return `<div class="list-item" data-uid="${escapeHtml(p._uid)}">${escapeHtml(title)}</div>`;
   }).join('');
 
-  // Add click event to each list item
   listContainer.querySelectorAll('.list-item').forEach(el => {
     el.addEventListener('click', () => {
       const uid = el.getAttribute('data-uid');
@@ -116,14 +142,10 @@ function renderSidebarList() {
       });
       if (!targetLayer) return;
 
-      // Zoom to the selected polygon
       const b = targetLayer.getBounds ? targetLayer.getBounds() : null;
       if (b && b.isValid()) map.fitBounds(b, { padding: [20, 20] });
       
-      // Trigger the right info panel
       selectFeature(feature, targetLayer);
-      
-      // On mobile, auto-close the list so it doesn't block the map
       document.getElementById('list-sidebar').classList.remove('open');
     });
   });
@@ -149,7 +171,7 @@ function createMetaRow(label, value, isLink = false) {
 }
 
 // ============================================================
-//  Interaction: select a feature (Right Panel)
+//  Interaction: select a feature
 // ============================================================
 function selectFeature(feature, layer) {
   if (selectedLayer && selectedLayer.setStyle) {
