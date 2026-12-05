@@ -3,16 +3,32 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Peta HPL Transmigrasi</title>
+  <title>Map Boundaries Viewer</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div class="app">
+    <!-- Left List Sidebar -->
+    <aside id="list-sidebar" class="list-sidebar">
+      <div class="list-header">
+        <h3>Daftar HPL</h3>
+        <button id="close-list" class="close-btn">✕</button>
+      </div>
+      <div id="hpl-list" class="hpl-list">
+        <!-- Items will be injected here by JS -->
+      </div>
+    </aside>
+
     <div id="map"></div>
+
+    <!-- Toggle Button -->
+    <button id="toggle-list" class="toggle-btn">Daftar HPL</button>
+
+    <!-- Right Info Panel -->
     <aside id="info-panel" class="panel">
       <div id="details" class="details">
-        <p class="placeholder">Klik pada wilayah untuk melihat detil.</p>
+        <p class="placeholder">Click any boundary on the map to view its details.</p>
       </div>
     </aside>
   </div>
