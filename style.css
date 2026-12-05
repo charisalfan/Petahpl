@@ -1,7 +1,26 @@
 * { box-sizing: border-box; }
-body, html, .app { margin: 0; height: 100%; width: 100%; font-family: system-ui, sans-serif; }
-.app { display: flex; position: relative; overflow: hidden; }
-#map { flex: 1; height: 100%; width: 100%; }
+
+body, html { 
+  margin: 0; 
+  height: 100%; 
+  width: 100%; 
+  font-family: system-ui, sans-serif; 
+}
+
+.app { 
+  display: flex; 
+  position: relative; 
+  height: 100vh; 
+  width: 100vw; 
+  overflow: hidden; 
+}
+
+#map { 
+  flex: 1; 
+  height: 100%; 
+  width: 100%; 
+  background: #e5e5e5; /* Gray background so you can see it if tiles fail */
+}
 
 /* --- Left List Sidebar --- */
 .list-sidebar {
@@ -74,6 +93,7 @@ body, html, .app { margin: 0; height: 100%; width: 100%; font-family: system-ui,
   cursor: pointer;
   box-shadow: 0 1px 5px rgba(0,0,0,0.3);
 }
+
 .toggle-btn:hover { background: #f4f4f4; }
 
 /* --- Right Info Panel --- */
@@ -101,11 +121,11 @@ body, html, .app { margin: 0; height: 100%; width: 100%; font-family: system-ui,
 .meta-value a { color: #0284c7; text-decoration: none; }
 .meta-value a:hover { text-decoration: underline; }
 
-/* --- Mobile View (Bottom Sidebar) --- */
+/* --- Mobile View --- */
 @media (max-width: 768px) {
   .list-sidebar {
     width: 100%;
-    height: 50vh; /* Takes up half the screen */
+    height: 50vh;
     top: auto;
     bottom: 0;
     transform: translateY(100%);
@@ -116,17 +136,12 @@ body, html, .app { margin: 0; height: 100%; width: 100%; font-family: system-ui,
   .list-sidebar.open {
     transform: translateY(0);
   }
-  
-  /* Move the button to the bottom left so it doesn't hit the zoom controls */
   .toggle-btn {
     top: auto;
     bottom: 20px;
     left: 20px;
-    transform: none; 
   }
-  
   .panel {
     width: 100%;
   }
-}
 }
