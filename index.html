@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div class="app">
+     <div class="app">
     <!-- Left List Sidebar -->
     <aside id="list-sidebar" class="list-sidebar">
       <div class="list-header">
@@ -24,21 +24,26 @@
     <!-- Map Container -->
     <div id="map"></div>
 
-    <!-- Toggle Button -->
-    <button id="toggle-list" class="toggle-btn">Daftar HPL</button>
-
     <!-- Right Info Panel -->
     <aside id="info-panel" class="panel">
       <div id="details" class="details">
         <p class="placeholder">Click any boundary on the map to view its details.</p>
       </div>
     </aside>
+
+    <!-- Bottom Dock -->
+    <div id="bottom-dock" class="bottom-dock">
+      <button id="btn-daftar" class="dock-btn">Daftar HPL</button>
+      <button id="btn-about" class="dock-btn">About</button>
+      <button id="btn-dev" class="dock-btn">Dev</button>
+      <button id="btn-hide" class="dock-btn hide-btn">✕</button>
+    </div>
+    
+    <!-- Small button to bring dock back -->
+    <button id="btn-show-dock" class="show-dock-btn" style="display: none;">☰ Menu</button>
   </div>
 
-  <!-- Load Leaflet JS -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  
-  <!-- Load your Custom JS -->
   <script src="app.js"></script>
 </body>
 </html>
