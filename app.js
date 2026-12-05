@@ -10,15 +10,7 @@ let manifestFilesCache = [];
 // ============================================================
 //  Init map
 // ============================================================
-// Check if Leaflet is loaded
-if (typeof L === 'undefined') {
-  alert("Leaflet failed to load! Check your internet connection or the <script> tag in index.html.");
-}
-
-// 1. Disable default top-left zoom control
 map = L.map('map', { zoomControl: false }).setView([-2.5, 118], 5);
-
-// 2. Add zoom control to bottom-right
 L.control.zoom({ position: 'bottomright' }).addTo(map);
 
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -31,15 +23,11 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
 // ============================================================
 fetch('data/index.json')
   .then(res => {
-    if (!res.ok) throw new Error('Could not find data/index.json. Check your folder structure! (HTTP ' + res.status + ')');
+    if (!res.ok) throw new Error('Could not find data/index.json. (HTTP ' + res.status + ')');
     return res.json();
   })
   .then(manifest => {
     manifestFilesCache = manifest.files || [];
-    if (manifestFilesCache.length === 0) {
-      throw new Error('data/index.json is empty or missing the "files" array.');
-    }
-    
     return Promise.allSettled(
       manifestFilesCache.map((url, idx) =>
         fetch(url)
@@ -55,23 +43,15 @@ fetch('data/index.json')
   .then(results => {
     const collections = [];
     results.forEach(r => {
-      if (r.status === 'fulfilled' && !r.value.error) {
-        collections.push(r.value.data);
-      } else {
-        const err = r.status === 'fulfilled' ? r.value.error : r.reason;
-        console.warn('Skipping file:', err && err.message ? err.message : err);
-      }
+      if (r.status === 'fulfilled' && !r.value.error) collections.push(r.value.data);
     });
 
-    if (collections.length === 0) {
-      throw new Error('None of the GeoJSON files listed in index.json could be loaded.');
-    }
+    if (collections.length === 0) throw new Error('None of the GeoJSON files could be loaded.');
 
     allFeatures = collections.flatMap((data, fileIdx) =>
       (data.features || []).map((f, i) => {
         f.properties = f.properties || {};
         f.properties._uid = f.properties.id_hpl || f.properties.id || `f${fileIdx}-${i}`;
-        f.properties._sourceFile = manifestFilesCache[fileIdx] || '';
         return f;
       })
     );
@@ -86,35 +66,15 @@ fetch('data/index.json')
       }
     ).addTo(map);
 
-    // Zoom to fit all features
     if (geojsonLayer.getBounds().isValid()) {
       map.fitBounds(geojsonLayer.getBounds(), { padding: [20, 20] });
     }
 
     renderSidebarList();
-    
-    // Log success
-    console.log(`Success! Loaded ${allFeatures.length} features.`);
   })
   .catch(err => {
-    console.error('Failed to load map data:', err);
-    
-    // Show error on the map panel
-    const details = document.getElementById('details');
-    if (details) {
-      details.innerHTML = `
-        <div style="color: red; padding: 10px; border: 1px solid red; background: #ffeeee; border-radius: 4px;">
-          <strong>⚠️ Map Data Error</strong><br><br>
-          ${escapeHtml(err.message)}
-        </div>
-      `;
-    }
-    
-    // Show error in the sidebar list
-    const listContainer = document.getElementById('hpl-list');
-    if (listContainer) {
-      listContainer.innerHTML = `<div style="padding: 15px; color: red;">Failed to load list. See right panel for details.</div>`;
-    }
+    console.error(err);
+    document.getElementById('details').innerHTML = `<div style="color:red; padding:10px;">${escapeHtml(err.message)}</div>`;
   });
 
 // ============================================================
@@ -126,8 +86,7 @@ function renderSidebarList() {
 
   listContainer.innerHTML = allFeatures.map(f => {
     const p = f.properties;
-    const title = p.id_hpl || p.title || 'Tanpa Judul';
-    return `<div class="list-item" data-uid="${escapeHtml(p._uid)}">${escapeHtml(title)}</div>`;
+    return `<div class="list-item" data-uid="${escapeHtml(p._uid)}">${escapeHtml(p.id_hpl || 'Tanpa Judul')}</div>`;
   }).join('');
 
   listContainer.querySelectorAll('.list-item').forEach(el => {
@@ -146,7 +105,7 @@ function renderSidebarList() {
       if (b && b.isValid()) map.fitBounds(b, { padding: [20, 20] });
       
       selectFeature(feature, targetLayer);
-      document.getElementById('list-sidebar').classList.remove('open');
+      if (window.innerWidth <= 768) document.getElementById('list-sidebar').classList.remove('open');
     });
   });
 }
@@ -174,70 +133,101 @@ function createMetaRow(label, value, isLink = false) {
 //  Interaction: select a feature
 // ============================================================
 function selectFeature(feature, layer) {
-  if (selectedLayer && selectedLayer.setStyle) {
-    selectedLayer.setStyle({ weight: 2 });
-  }
+  if (selectedLayer && selectedLayer.setStyle) selectedLayer.setStyle({ weight: 2 });
   selectedLayer = layer;
   if (layer.setStyle) layer.setStyle({ weight: 4 });
 
   const p = feature.properties || {};
   const details = document.getElementById('details');
-  const panel = document.getElementById('info-panel');
   if (!details) return;
 
+  // Build Sertipikat HTML dynamically based on the array keys used by the Tool
+  let sertipikatHtml = '';
+  if (p.sertipikat && Array.isArray(p.sertipikat) && p.sertipikat.length > 0) {
+    sertipikatHtml = p.sertipikat.map((sert, index) => {
+      return `
+        <div style="background: #fff; border: 1px solid #e5e5e5; padding: 12px; border-radius: 6px; margin-bottom: 10px;">
+          <div style="font-weight: bold; margin-bottom: 8px; color: #0284c7;">Sertipikat #${index + 1}</div>
+          ${createMetaRow('Nomor', sert.nomor_sertipikat)}
+          ${createMetaRow('Link Dokumen', sert.link_sertipikat, true)}
+          ${createMetaRow('Luas (ha)', sert.luas_sertipikat)}
+          ${createMetaRow('Tahun', sert.tahun_sertipikat)}
+        </div>
+      `;
+    }).join('');
+  } else {
+    sertipikatHtml = `<div style="color: #888; font-style: italic; margin-bottom: 12px;">Tidak ada data sertipikat.</div>`;
+  }
+
+  // Construct the full panel
   details.innerHTML = `
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+    <div class="panel-header-sticky">
       <h3 style="margin: 0; font-size: 18px; color: #333;">${escapeHtml(p.id_hpl || 'Detail Wilayah')}</h3>
       <button id="close-panel" style="cursor: pointer; border: none; background: transparent; font-size: 20px; font-weight: bold;">✕</button>
     </div>
-
-    ${createMetaRow('Provinsi', p.provinsi)}
-    ${createMetaRow('Kabupaten/Kota', p.kabupaten)}
-    ${createMetaRow('Keterangan Bawah', p.keterangan_bawah)}
-    ${createMetaRow('Nomor SK', p.nomor_sk)}
-    ${createMetaRow('Link SK HPL', p.link_sk, true)}
-    ${createMetaRow('Luas SK (ha)', p.luas_sk)}
-    ${createMetaRow('Tahun SK', p.tahun_sk)}
-    ${createMetaRow('Nomor Sertipikat (rekap)', p.nomor_sertipikat)}
-    ${createMetaRow('Link Sertipikat HPL', p.link_sertipikat, true)}
-    ${createMetaRow('Luas Sertipikat (ha)', p.luas_sertipikat)}
-    ${createMetaRow('Tahun Sertipikat', p.tahun_sertipikat)}
-    ${createMetaRow('Tipologi', p.tipologi)}
-    ${createMetaRow('Penanda K', p.penanda_k)}
-    ${createMetaRow('Jenis Indikasi K', p.jenis_indikasi_k)}
-    ${createMetaRow('Kondisi Eksisting', p.kondisi_eksisting)}
-    ${createMetaRow('Link BA SDT', p.link_ba_sdt, true)}
-    ${createMetaRow('Link PETA HPL', p.link_peta_hpl, true)}
+    
+    <div class="panel-content">
+      ${createMetaRow('Provinsi', p.provinsi)}
+      ${createMetaRow('Kabupaten/Kota', p.kabupaten)}
+      ${createMetaRow('Keterangan Bawah', p.keterangan_bawah)}
+      
+      ${createMetaRow('Nomor SK', p.nomor_sk)}
+      ${createMetaRow('Link SK HPL', p.link_sk, true)}
+      ${createMetaRow('Luas SK (ha)', p.luas_sk)}
+      ${createMetaRow('Tahun SK', p.tahun_sk)}
+      
+      <div class="meta-label" style="font-weight: bold; color: #333; margin-top: 16px; margin-bottom: 8px; font-size: 15px;">Sertipikat</div>
+      ${sertipikatHtml}
+      
+      ${createMetaRow('Tipologi', p.tipologi)}
+      ${createMetaRow('Penanda K', p.penanda_k)}
+      ${createMetaRow('Jenis Indikasi K', p.jenis_indikasi_k)}
+      ${createMetaRow('Kondisi Eksisting', p.kondisi_eksisting)}
+      
+      ${createMetaRow('Link BA SDT', p.link_ba_sdt, true)}
+      ${createMetaRow('Link PETA HPL', p.link_peta_hpl, true)}
+    </div>
   `;
 
-  panel.classList.add('open');
+  document.getElementById('info-panel').classList.add('open');
 
   document.getElementById('close-panel').addEventListener('click', () => {
-    panel.classList.remove('open');
+    document.getElementById('info-panel').classList.remove('open');
     if (selectedLayer) selectedLayer.setStyle({ weight: 2 });
     selectedLayer = null;
   });
 }
 
 // ============================================================
-//  UI Wiring (Button toggles)
+//  UI Wiring (Dock, Modals & Sidebar)
 // ============================================================
 document.addEventListener('DOMContentLoaded', () => {
-  const toggleBtn = document.getElementById('toggle-list');
-  const closeListBtn = document.getElementById('close-list');
   const listSidebar = document.getElementById('list-sidebar');
+  const bottomDock = document.getElementById('bottom-dock');
+  const showDockBtn = document.getElementById('btn-show-dock');
+  const aboutModal = document.getElementById('about-modal');
 
-  if (toggleBtn && listSidebar) {
-    toggleBtn.addEventListener('click', () => {
-      listSidebar.classList.add('open');
-    });
-  }
+  document.getElementById('btn-daftar').addEventListener('click', () => listSidebar.classList.add('open'));
+  document.getElementById('close-list').addEventListener('click', () => listSidebar.classList.remove('open'));
 
-  if (closeListBtn && listSidebar) {
-    closeListBtn.addEventListener('click', () => {
-      listSidebar.classList.remove('open');
-    });
-  }
+  document.getElementById('btn-hide').addEventListener('click', () => {
+    bottomDock.classList.add('hidden');
+    showDockBtn.style.display = 'block';
+  });
+
+  showDockBtn.addEventListener('click', () => {
+    bottomDock.classList.remove('hidden');
+    showDockBtn.style.display = 'none';
+  });
+
+  // About Modal Logic
+  document.getElementById('btn-about').addEventListener('click', () => aboutModal.classList.add('open'));
+  document.getElementById('close-about').addEventListener('click', () => aboutModal.classList.remove('open'));
+
+  // Dev Alert
+  document.getElementById('btn-dev').addEventListener('click', () => {
+    alert("Developer Info:\nDeveloped by Charis Alfan.\n\nGithub: https://github.com/charisalfan");
+  });
 });
 
 // ============================================================
