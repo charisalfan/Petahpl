@@ -76,6 +76,9 @@ fetch('data/index.json')
     if (geojsonLayer.getBounds().isValid()) {
       map.fitBounds(geojsonLayer.getBounds(), { padding: [20, 20] });
     }
+
+    // NEW: Populate the left list sidebar
+    renderSidebarList();
   })
   .catch(err => {
     console.error('Failed to load map data:', err);
@@ -86,10 +89,49 @@ fetch('data/index.json')
   });
 
 // ============================================================
+//  Render Left Sidebar List
+// ============================================================
+function renderSidebarList() {
+  const listContainer = document.getElementById('hpl-list');
+  if (!listContainer) return;
+
+  listContainer.innerHTML = allFeatures.map(f => {
+    const p = f.properties;
+    const title = p.id_hpl || p.title || 'Tanpa Judul';
+    return `<div class="list-item" data-uid="${escapeHtml(p._uid)}">${escapeHtml(title)}</div>`;
+  }).join('');
+
+  // Add click event to each list item
+  listContainer.querySelectorAll('.list-item').forEach(el => {
+    el.addEventListener('click', () => {
+      const uid = el.getAttribute('data-uid');
+      const feature = allFeatures.find(f => f.properties._uid === uid);
+      if (!feature) return;
+
+      let targetLayer = null;
+      geojsonLayer.eachLayer(l => {
+        if (l.feature && l.feature.properties._uid === uid) targetLayer = l;
+      });
+      if (!targetLayer) return;
+
+      // Zoom to the selected polygon
+      const b = targetLayer.getBounds ? targetLayer.getBounds() : null;
+      if (b && b.isValid()) map.fitBounds(b, { padding: [20, 20] });
+      
+      // Trigger the right info panel
+      selectFeature(feature, targetLayer);
+      
+      // On mobile, auto-close the list so it doesn't block the map
+      document.getElementById('list-sidebar').classList.remove('open');
+    });
+  });
+}
+
+// ============================================================
 //  Helper: Generate Panel HTML
 // ============================================================
 function createMetaRow(label, value, isLink = false) {
-  if (!value) return ''; // Hide if empty
+  if (!value) return '';
   
   let displayValue = escapeHtml(value);
   if (isLink && value.startsWith('http')) {
@@ -105,7 +147,7 @@ function createMetaRow(label, value, isLink = false) {
 }
 
 // ============================================================
-//  Interaction: select a feature
+//  Interaction: select a feature (Right Panel)
 // ============================================================
 function selectFeature(feature, layer) {
   if (selectedLayer && selectedLayer.setStyle) {
@@ -119,7 +161,6 @@ function selectFeature(feature, layer) {
   const panel = document.getElementById('info-panel');
   if (!details) return;
 
-  // Build the panel HTML using our helper function
   details.innerHTML = `
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
       <h3 style="margin: 0; font-size: 18px; color: #333;">${escapeHtml(p.id_hpl || 'Detail Wilayah')}</h3>
@@ -153,6 +194,27 @@ function selectFeature(feature, layer) {
     selectedLayer = null;
   });
 }
+
+// ============================================================
+//  UI Wiring (Button toggles)
+// ============================================================
+document.addEventListener('DOMContentLoaded', () => {
+  const toggleBtn = document.getElementById('toggle-list');
+  const closeListBtn = document.getElementById('close-list');
+  const listSidebar = document.getElementById('list-sidebar');
+
+  if (toggleBtn && listSidebar) {
+    toggleBtn.addEventListener('click', () => {
+      listSidebar.classList.add('open');
+    });
+  }
+
+  if (closeListBtn && listSidebar) {
+    closeListBtn.addEventListener('click', () => {
+      listSidebar.classList.remove('open');
+    });
+  }
+});
 
 // ============================================================
 //  Tiny XSS-safe helper
