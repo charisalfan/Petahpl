@@ -223,6 +223,11 @@ document.addEventListener('DOMContentLoaded', () => {
   // About Modal Logic
   document.getElementById('btn-about').addEventListener('click', () => aboutModal.classList.add('open'));
   document.getElementById('close-about').addEventListener('click', () => aboutModal.classList.remove('open'));
+  
+  // Close Modal when clicking outside the box
+  aboutModal.addEventListener('click', (e) => {
+    if (e.target === aboutModal) aboutModal.classList.remove('open');
+  });
 
   // Dev Alert
   document.getElementById('btn-dev').addEventListener('click', () => {
