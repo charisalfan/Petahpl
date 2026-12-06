@@ -12,10 +12,14 @@
         "link_sk": "https://drive.google.com/file/d/1mnbBNdOyAV0jBprPAEOd1k7QdoeDWbU2/view?usp=share_link",
         "luas_sk": "5106.32",
         "tahun_sk": "1988",
-        "nomor_sertipikat": "00004",
-        "link_sertipikat": "https://drive.google.com/file/d/1EM8ZEHa77vTDFeci8_BOZ65y_JOp_iFJ/view?usp=sharing",
-        "luas_sertipikat": "5106.32",
-        "tahun_sertipikat": "1988",
+        "sertipikat": [
+          {
+            "nomor_sertipikat": "00004",
+            "link_sertipikat": "https://drive.google.com/file/d/1EM8ZEHa77vTDFeci8_BOZ65y_JOp_iFJ/view?usp=sharing",
+            "luas_sertipikat": "5106.32",
+            "tahun_sertipikat": "1988"
+          }
+        ],
         "tipologi": "Tipologi III-A: HPL Terdaftar, Data Spasial Analog",
         "penanda_k": "Ya",
         "jenis_indikasi_k": "Perkebunan",
