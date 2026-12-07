@@ -9,16 +9,14 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-     <div class="app">
+      <div class="app">
     <!-- Left List Sidebar -->
     <aside id="list-sidebar" class="list-sidebar">
       <div class="list-header">
         <h3>Daftar HPL</h3>
         <button id="close-list" class="close-btn">✕</button>
       </div>
-      <div id="hpl-list" class="hpl-list">
-        <!-- Items injected by JS -->
-      </div>
+      <div id="hpl-list" class="hpl-list"></div>
     </aside>
 
     <!-- Map Container -->
@@ -39,11 +37,13 @@
       <button id="btn-hide" class="dock-btn hide-btn">✕</button>
     </div>
     
-    <!-- Small button to bring dock back -->
     <button id="btn-show-dock" class="show-dock-btn" style="display: none;">☰ Menu</button>
+
+    <!-- NEW: Custom Attribution Container -->
+    <div id="custom-attribution" class="custom-attribution"></div>
   </div>
 
-    <!-- Modal -->
+  <!-- About Modal ... -->
   <div id="about-modal" class="modal-overlay">
     <div class="modal-box">
       <div class="modal-header">
