@@ -10,12 +10,22 @@ let manifestFilesCache = [];
 // ============================================================
 //  Init map
 // ============================================================
-map = L.map('map', { zoomControl: false }).setView([-2.5, 118], 5);
-L.control.zoom({ position: 'bottomright' }).addTo(map);
+map = L.map('map', { 
+  zoomControl: false,
+  attributionControl: false // Disable the default bottom-right attribution
+}).setView([-2.5, 118], 5);
+
+// Put zoom back on the top left
+L.control.zoom({ position: 'topleft' }).addTo(map);
+
+// Add attribution to our custom HTML container instead
+L.control.attribution({ 
+  position: 'bottomleft',
+  prefix: false 
+}).addTo(map).addAttribution('&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors');
 
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-  maxZoom: 19,
-  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+  maxZoom: 19
 }).addTo(map);
 
 // ============================================================
