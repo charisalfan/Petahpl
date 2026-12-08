@@ -11,23 +11,16 @@ let manifestFilesCache = [];
 //  Init map
 // ============================================================
 map = L.map('map', { 
-  zoomControl: false,
-  attributionControl: false // Disable the default bottom-right attribution
+  zoomControl: false
 }).setView([-2.5, 118], 5);
 
-// Put zoom back on the top left
+// Put zoom on the top left
 L.control.zoom({ position: 'topleft' }).addTo(map);
 
-// Add attribution to our custom HTML container instead
-L.control.attribution({ 
-  position: 'bottomleft',
-  prefix: false 
-}).addTo(map).addAttribution('&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors');
-
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-  maxZoom: 19
+  maxZoom: 19,
+  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
 }).addTo(map);
-
 // ============================================================
 //  Load data
 // ============================================================
@@ -216,6 +209,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const bottomDock = document.getElementById('bottom-dock');
   const showDockBtn = document.getElementById('btn-show-dock');
   const aboutModal = document.getElementById('about-modal');
+  const devModal = document.getElementById('dev-modal');
 
   document.getElementById('btn-daftar').addEventListener('click', () => listSidebar.classList.add('open'));
   document.getElementById('close-list').addEventListener('click', () => listSidebar.classList.remove('open'));
@@ -233,17 +227,18 @@ document.addEventListener('DOMContentLoaded', () => {
   // About Modal Logic
   document.getElementById('btn-about').addEventListener('click', () => aboutModal.classList.add('open'));
   document.getElementById('close-about').addEventListener('click', () => aboutModal.classList.remove('open'));
-  
-  // Close Modal when clicking outside the box
   aboutModal.addEventListener('click', (e) => {
     if (e.target === aboutModal) aboutModal.classList.remove('open');
   });
 
-  // Dev Alert
-  document.getElementById('btn-dev').addEventListener('click', () => {
-    alert("Developer Info:\nDeveloped by Charis Alfan.\n\nGithub: https://github.com/charisalfan");
+  // Dev Modal Logic (Replaces the old alert)
+  document.getElementById('btn-dev').addEventListener('click', () => devModal.classList.add('open'));
+  document.getElementById('close-dev').addEventListener('click', () => devModal.classList.remove('open'));
+  devModal.addEventListener('click', (e) => {
+    if (e.target === devModal) devModal.classList.remove('open');
   });
 });
+
 
 // ============================================================
 //  Tiny XSS-safe helper
