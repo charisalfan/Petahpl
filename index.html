@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-      <div class="app">
+  <div class="app">
     <!-- Left List Sidebar -->
     <aside id="list-sidebar" class="list-sidebar">
       <div class="list-header">
@@ -25,7 +25,7 @@
     <!-- Right Info Panel -->
     <aside id="info-panel" class="panel">
       <div id="details" class="details">
-        <p class="placeholder">Click any boundary on the map to view its details.</p>
+        <p class="placeholder">Klik pada area untuk melihat detil.</p>
       </div>
     </aside>
 
@@ -53,6 +53,23 @@
       <div class="modal-body">
         <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
         <p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+      </div>
+    </div>
+  </div>
+  
+    <div id="dev-modal" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>Developer Info</h2>
+        <button id="close-dev" class="close-btn">✕</button>
+      </div>
+      <div class="modal-body">
+        <p><strong>Peta HPL Transmigrasi</strong></p>
+        <p>Menampilkan peta wilayah HPL Transmigrasi yang tidak lengkap dokumen beserta kelengkapannya</p>
+        <hr style="border: 0; border-top: 1px solid #ddd; margin: 15px 0;">
+        <h3 style="font-size: 16px; margin-bottom: 10px;">Cara Menambah Data HPL</h3>
+        <p>Gunakan alat (tools) GeoJSON Manager untuk menambahkan entri baru, menggambar poligon, dan mengekspor file <code>.geojson</code>.</p>
+        <p><a href="#" target="_blank" style="display: inline-block; background: #1e40af; color: #fff; padding: 10px 15px; text-decoration: none; border-radius: 5px; font-weight: bold;">Buka GeoJSON Manager 🔗</a></p>
       </div>
     </div>
   </div>
