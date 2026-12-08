@@ -184,44 +184,6 @@ body, html {
   cursor: pointer;
 }
 
-/* --- Custom Attribution --- */
-.custom-attribution {
-  position: absolute;
-  /* Position it below the dock */
-  bottom: calc(75px + env(safe-area-inset-bottom)); 
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 1001;
-  background: rgba(255, 255, 255, 0.85);
-  padding: 4px 12px;
-  border-radius: 12px;
-  font-size: 10px;
-  color: #333;
-  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-  pointer-events: auto; /* Make links clickable */
-  white-space: nowrap;
-}
-
-.custom-attribution a {
-  color: #0284c7;
-  text-decoration: none;
-}
-
-/* Hide default Leaflet attribution just in case */
-.leaflet-control-attribution {
-  display: none !important;
-}
-
-/* Keep zoom control styling */
-.leaflet-top.leaflet-left {
-  top: 15px;
-  left: 15px;
-}
-
-@media (max-width: 768px) {
-  .panel { width: 100%; }
-  .leaflet-top.leaflet-left { top: 10px; left: 10px; }
-}
 
 /* --- Modal Popup (Forced to top layer) --- */
 .modal-overlay {
@@ -277,13 +239,12 @@ body, html {
   overflow-y: auto;
 }
 
-/* --- Mobile View Adjustments --- */
+/* Mobile Fixes */
 @media (max-width: 768px) {
-  .panel {
-    width: 100%;
-  }
-  /* Move zoom controls up a bit so they don't hit the dock */
+  .panel { width: 100%; }
+  .leaflet-top.leaflet-left { top: 10px; left: 10px; }
+  
   .leaflet-bottom.leaflet-right {
-    bottom: 80px; 
+    bottom: calc(80px + env(safe-area-inset-bottom)) !important; 
   }
 }
