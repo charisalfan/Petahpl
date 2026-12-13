@@ -114,7 +114,7 @@ function renderSidebarList() {
 }
 
 // ============================================================
-//  Helper: Generate Panel HTML
+//  Panel bawah
 // ============================================================
 function createMetaRow(label, value, isLink = false) {
   if (!value) return '';
@@ -133,7 +133,7 @@ function createMetaRow(label, value, isLink = false) {
 }
 
 // ============================================================
-//  Interaction: select a feature
+//  Interaksi
 // ============================================================
 function selectFeature(feature, layer) {
   if (selectedLayer && selectedLayer.setStyle) selectedLayer.setStyle({ weight: 2 });
@@ -144,7 +144,6 @@ function selectFeature(feature, layer) {
   const details = document.getElementById('details');
   if (!details) return;
 
-  // Build Sertipikat HTML dynamically based on the array keys used by the Tool
   let sertipikatHtml = '';
   if (p.sertipikat && Array.isArray(p.sertipikat) && p.sertipikat.length > 0) {
     sertipikatHtml = p.sertipikat.map((sert, index) => {
@@ -162,7 +161,6 @@ function selectFeature(feature, layer) {
     sertipikatHtml = `<div style="color: #888; font-style: italic; margin-bottom: 12px;">Tidak ada data sertipikat.</div>`;
   }
 
-  // Construct the full panel
   details.innerHTML = `
     <div class="panel-header-sticky">
       <h3 style="margin: 0; font-size: 18px; color: #333;">${escapeHtml(p.id_hpl || 'Detail Wilayah')}</h3>
@@ -202,7 +200,7 @@ function selectFeature(feature, layer) {
 }
 
 // ============================================================
-//  UI Wiring (Dock, Modals & Sidebar)
+//  UI
 // ============================================================
 document.addEventListener('DOMContentLoaded', () => {
   const listSidebar = document.getElementById('list-sidebar');
@@ -224,20 +222,28 @@ document.addEventListener('DOMContentLoaded', () => {
     showDockBtn.style.display = 'none';
   });
 
-  // About Modal Logic
   document.getElementById('btn-about').addEventListener('click', () => aboutModal.classList.add('open'));
   document.getElementById('close-about').addEventListener('click', () => aboutModal.classList.remove('open'));
   aboutModal.addEventListener('click', (e) => {
     if (e.target === aboutModal) aboutModal.classList.remove('open');
   });
 
-  // Dev Modal Logic (Replaces the old alert)
   document.getElementById('btn-dev').addEventListener('click', () => devModal.classList.add('open'));
   document.getElementById('close-dev').addEventListener('click', () => devModal.classList.remove('open'));
   devModal.addEventListener('click', (e) => {
     if (e.target === devModal) devModal.classList.remove('open');
   });
 });
+
+  // Disclaimer Modal Logic
+  const disclaimerModal = document.getElementById('disclaimer-modal');
+  document.getElementById('btn-accept-disclaimer').addEventListener('click', () => {
+    disclaimerModal.classList.remove('open');
+  });
+  
+  disclaimerModal.addEventListener('click', (e) => {
+    if (e.target === disclaimerModal) disclaimerModal.classList.remove('open');
+  });
 
 
 // ============================================================
